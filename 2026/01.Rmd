@@ -1,0 +1,98 @@
+---
+title: "Day 1"
+format: html
+editor: source
+---
+
+[AdventOfCode](https://jrosell.github.io/AdventOfCode/) \> 2026
+
+```{r}
+#| label: setup
+
+source(here::here("R/adventofcode.R"))
+adventofcode_load()
+```
+
+## Part 1
+
+```{r}
+#| label: example1
+
+example1 <- tibble(read.table(
+    text = "57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76
+"
+)) |>
+    setNames("x")
+
+expect_example1 <- 186276L
+df <- example1
+result_example1 <- df |>
+    count(x, sort = TRUE) |>
+    slice_head(n = 3) |>
+    pull(x) |>
+    as.numeric() |>
+    prod()
+
+assertthat::are_equal(expect_example1, result_example1)
+```
+
+```{r}
+#| label: compute1
+
+compute1 <- \(df) {
+    df |>
+        count(x, sort = TRUE) |>
+        slice_head(n = 3) |>
+        pull(x) |>
+        as.numeric() |>
+        prod()
+}
+input <- adventofcode_input(2026, 1)
+df <- input
+result_part1 <- df |>
+    compute1()
+
+result_part1
+```
+
+
+## Part 2
+
+```{r}
+#| label: compute2
+
+compute2 <- \(df) {
+    df |>
+        count(x, sort = TRUE) |>
+        slice_tail(n = 3) |>
+        pull(x) |>
+        as.numeric() |>
+        prod()
+}
+input <- adventofcode_input(2026, 1)
+df <- input
+result_part2 <- df |>
+    compute2()
+
+result_part2
+```
