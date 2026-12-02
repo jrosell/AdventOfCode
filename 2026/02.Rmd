@@ -1,0 +1,184 @@
+---
+title: "Day 2"
+format: html
+editor: source
+---
+
+[AdventOfCode](https://jrosell.github.io/AdventOfCode/) \> 2026
+
+```{r}
+#| label: setup
+input_year <- 2026
+input_day <- 2
+source(here::here("R/adventofcode.R"))
+adventofcode_load()
+input <- adventofcode_input(2026, input_day)
+input
+```
+
+## Part 1
+
+```{r}
+#| label: example1
+
+expect_example1 <- 16L
+example1 <- tibble(x = chars("obbvb"))
+waypoints <- "roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv"
+total_distance <- 0
+
+next_distance <- \(waypoints, to) {
+    located <- str_locate(str_sub(waypoints, 2), to)
+    if (dim(located)[1] == 1) {
+        distance <- unname(located[1, 2])
+    }
+    ifelse(is.na(distance), 0, distance)
+}
+next_waypoints <- \(waypoints, distance) {
+    str_sub(waypoints, distance + 1)
+}
+
+for (to in program) {
+    distance <- next_distance(waypoints, to)
+    waypoints <- next_waypoints(waypoints, distance)
+    total_distance <- total_distance + distance
+}
+result_example1 <- total_distance
+
+assertthat::are_equal(expect_example1, result_example1)
+```
+
+```{r}
+#| label: exampleN
+
+expect_example2 <- 11L
+expect_example3 <- 30L
+expect_example4 <- 35L
+
+compute1 <- \(df) {
+    waypoints <- paste0(
+        rep("roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv", 200),
+        collapse = ""
+    )
+    total_distance <- 0
+    program <- df$x
+    for (to in program) {
+        distance <- next_distance(waypoints, to)
+        waypoints <- next_waypoints(waypoints, distance)
+        total_distance <- total_distance + distance
+        print(total_distance)
+    }
+    total_distance
+}
+
+result_example1 <- example1 |>
+    compute1()
+assertthat::are_equal(expect_example1, result_example1)
+
+example2 <- tibble(x = chars("roygbv"))
+result_example2 <- example2 |>
+    compute1()
+
+assertthat::are_equal(expect_example2, result_example2)
+
+example3 <- tibble(x = chars("vbgyor"))
+result_example3 <- example3 |>
+    compute1()
+assertthat::are_equal(expect_example3, result_example3)
+
+example4 <- tibble(x = chars("vvvvvv"))
+result_example4 <- example4 |>
+    compute1()
+assertthat::are_equal(expect_example4, result_example4)
+```
+
+```{r}
+#| label: compute1
+input <- adventofcode_input(input_year, input_day, what = "character")
+df <- tibble(x = chars(input))
+result_part1 <- df |>
+    compute1()
+
+result_part1
+```
+
+
+## Part 2
+
+
+```{r}
+#| label: part2_examples
+
+expect_part2_example1 <- 32L
+part2_example1 <- tibble(x = str_split_1("rybryb", ""))
+waypoints <- paste0(
+    rep("roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv", 200),
+    collapse = ""
+)
+total_distance <- 0
+
+
+furthest_distance <- \(waypoints, program) {
+    distances <- map(program, \(x) next_distance(waypoints, x))
+    program[which.max(distances)]
+}
+
+next_program <- \(program, to) {
+    program[-which.max(program == to)]
+}
+
+furthest_distance(waypoints, chars("rybryb"))
+
+compute2 <- \(df) {
+    steps <- 200
+    waypoints <- paste0(
+        rep("roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv", steps),
+        collapse = ""
+    )
+    total_distance <- 0
+    program <- df$x
+    to <- furthest_distance(waypoints, program)
+    while (length(to) > 0) {
+        distance <- next_distance(waypoints, to)
+        #print(glue("{steps} {to} {distance}"))
+        waypoints <- next_waypoints(waypoints, distance)
+        total_distance <- total_distance + distance
+        program <- next_program(program, to)
+        to <- furthest_distance(waypoints, program)
+    }
+    print(total_distance)
+    total_distance
+}
+
+result_part2_example1 <- part2_example1 |>
+    compute2()
+assertthat::are_equal(expect_part2_example1, result_part2_example1)
+
+
+expect_example2 <- 33L
+example2 <- tibble(x = chars("vrvbvg"))
+result_example2 <- example2 |>
+    compute2()
+assertthat::are_equal(expect_example2, result_example2)
+
+expect_example3 <- 55L
+example3 <- tibble(x = chars("groovyyoyo"))
+result_example3 <- example3 |>
+    compute2()
+assertthat::are_equal(expect_example3, result_example3)
+
+expect_example4 <- 103L
+example4 <- tibble(x = chars("roygbvroygbvroygbv"))
+result_example4 <- example4 |>
+    compute2()
+assertthat::are_equal(expect_example4, result_example4)
+```
+
+```{r}
+#| label: compute2
+
+df <- tibble(x = chars(input))
+result_part2 <- df |>
+    compute2()
+
+result_part2
+```
