@@ -446,13 +446,12 @@ total_distance &lt;- 0
 
 
 furthest_distance &lt;- \(waypoints, program) {
-    distances &lt;- map(program, \(x) next_distance(waypoints, x))
-    program[which.max(distances)]
+    distances &lt;- map_dbl(unique(program), \(x) next_distance(waypoints, x))
+    max_distance &lt;- ifelse(length(distances), max(distances), 0)
+    list(to = which.max(distances), distance = max_distance)
 }
 
-next_program &lt;- \(program, to) {
-    program[-which.max(program == to)]
-}
+next_program &lt;- \(program, to) program[-to]
 
 compute2 &lt;- \(df) {
     steps &lt;- 200
@@ -462,13 +461,16 @@ compute2 &lt;- \(df) {
     )
     total_distance &lt;- 0
     program &lt;- df$x
-    to &lt;- furthest_distance(waypoints, program)
+    furthest &lt;- furthest_distance(waypoints, program)
+    to &lt;- furthest$to
+    distance &lt;- furthest$distance
     while (length(to) &gt; 0) {
-        distance &lt;- next_distance(waypoints, to)
         waypoints &lt;- next_waypoints(waypoints, distance)
         total_distance &lt;- total_distance + distance
         program &lt;- next_program(program, to)
-        to &lt;- furthest_distance(waypoints, program)
+        furthest &lt;- furthest_distance(waypoints, program)
+        to &lt;- furthest$to
+        distance &lt;- furthest$distance
     }
     total_distance
 }

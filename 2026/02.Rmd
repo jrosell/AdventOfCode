@@ -123,16 +123,6 @@ furthest_distance <- \(waypoints, program) {
     list(to = which.max(distances), distance = max_distance)
 }
 
-furthest <- furthest_distance(
-    paste0(
-        rep("roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv", 200),
-        collapse = ""
-    ),
-    str_split_1("rybryb", "")
-)
-furthest[[1]]
-furthest[[2]]
-
 next_program <- \(program, to) program[-to]
 
 compute2 <- \(df) {
