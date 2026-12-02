@@ -8,12 +8,12 @@ editor: source
 
 ```{r}
 #| label: setup
+
 input_year <- 2026
 input_day <- 2
 source(here::here("R/adventofcode.R"))
 adventofcode_load()
-input <- adventofcode_input(2026, input_day)
-input
+input <- adventofcode_input(input_year, input_day, what = "character")
 ```
 
 ## Part 1
@@ -37,7 +37,7 @@ next_waypoints <- \(waypoints, distance) {
     str_sub(waypoints, distance + 1)
 }
 
-for (to in program) {
+for (to in chars("obbvb")) {
     distance <- next_distance(waypoints, to)
     waypoints <- next_waypoints(waypoints, distance)
     total_distance <- total_distance + distance
@@ -65,7 +65,6 @@ compute1 <- \(df) {
         distance <- next_distance(waypoints, to)
         waypoints <- next_waypoints(waypoints, distance)
         total_distance <- total_distance + distance
-        print(total_distance)
     }
     total_distance
 }
@@ -126,8 +125,6 @@ next_program <- \(program, to) {
     program[-which.max(program == to)]
 }
 
-furthest_distance(waypoints, chars("rybryb"))
-
 compute2 <- \(df) {
     steps <- 200
     waypoints <- paste0(
@@ -139,13 +136,11 @@ compute2 <- \(df) {
     to <- furthest_distance(waypoints, program)
     while (length(to) > 0) {
         distance <- next_distance(waypoints, to)
-        #print(glue("{steps} {to} {distance}"))
         waypoints <- next_waypoints(waypoints, distance)
         total_distance <- total_distance + distance
         program <- next_program(program, to)
         to <- furthest_distance(waypoints, program)
     }
-    print(total_distance)
     total_distance
 }
 
@@ -177,7 +172,7 @@ assertthat::are_equal(expect_example4, result_example4)
 #| label: compute2
 
 df <- tibble(x = chars(input))
-result_part2 <- df |>
+result_part2 <2- df |>
     compute2()
 
 result_part2
