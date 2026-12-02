@@ -92,6 +92,7 @@ assertthat::are_equal(expect_example4, result_example4)
 
 ```{r}
 #| label: compute1
+
 input <- adventofcode_input(input_year, input_day, what = "character")
 df <- tibble(x = chars(input))
 result_part1 <- df |>
@@ -117,13 +118,22 @@ total_distance <- 0
 
 
 furthest_distance <- \(waypoints, program) {
-    distances <- map(program, \(x) next_distance(waypoints, x))
-    program[which.max(distances)]
+    distances <- map_dbl(unique(program), \(x) next_distance(waypoints, x))
+    max_distance <- ifelse(length(distances), max(distances), 0)
+    list(to = which.max(distances), distance = max_distance)
 }
 
-next_program <- \(program, to) {
-    program[-which.max(program == to)]
-}
+furthest <- furthest_distance(
+    paste0(
+        rep("roygbvroygbvroygbvroygbvroygbvroygbvroygbvroygbv", 200),
+        collapse = ""
+    ),
+    str_split_1("rybryb", "")
+)
+furthest[[1]]
+furthest[[2]]
+
+next_program <- \(program, to) program[-to]
 
 compute2 <- \(df) {
     steps <- 200
@@ -133,13 +143,16 @@ compute2 <- \(df) {
     )
     total_distance <- 0
     program <- df$x
-    to <- furthest_distance(waypoints, program)
+    furthest <- furthest_distance(waypoints, program)
+    to <- furthest$to
+    distance <- furthest$distance
     while (length(to) > 0) {
-        distance <- next_distance(waypoints, to)
         waypoints <- next_waypoints(waypoints, distance)
         total_distance <- total_distance + distance
         program <- next_program(program, to)
-        to <- furthest_distance(waypoints, program)
+        furthest <- furthest_distance(waypoints, program)
+        to <- furthest$to
+        distance <- furthest$distance
     }
     total_distance
 }
@@ -172,7 +185,7 @@ assertthat::are_equal(expect_example4, result_example4)
 #| label: compute2
 
 df <- tibble(x = chars(input))
-result_part2 <2- df |>
+result_part2 <- df |>
     compute2()
 
 result_part2
